@@ -163,3 +163,7 @@ table.board{width:100%;border-collapse:collapse;background:var(--card);border:1p
 .logo-slot[data-logo="unida"] img,.logo-slot[data-logo="lpm"] img{background:none;padding:0;border-radius:0;box-shadow:none;filter:brightness(0) invert(1) drop-shadow(0 0 4px rgba(255,255,255,.25))}
 .logo-slot[data-logo="unida"] img{height:60px}
 .logo-slot[data-logo="lpm"] img{height:44px}
+.logo-slot[data-logo="gontor"] img,
+.logo-slot[data-logo="gontor100"] img {
+  height: 48px;
+}

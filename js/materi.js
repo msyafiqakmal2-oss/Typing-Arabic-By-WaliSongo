@@ -59,9 +59,11 @@ const POSTTEST_TEXT = PRETEST_TEXT;   // ganti dengan teks lain bila tutor menyi
    Saran: PNG latar transparan, tinggi minimal 200 px.
    ===================================================================== */
 const LOGOS = {
-  katib: "assets/logo-katib.png",   // logo KATIB
-  unida: "assets/logo-unida.png",   // logo UNIDA Gontor
-  lpm:   "assets/logo-lpm.png"      // logo LPM
+  katib:     "assets/logo-100-gontor.png", // ditukar ke logo 100 Tahun Gontor
+  unida:     "assets/logo-unida.png",      // logo UNIDA Gontor
+  lpm:       "assets/logo-lpm.png",        // logo LPM UNIDA
+  gontor:    "assets/logo-gontor.png",     // logo Gontor
+  gontor100: "assets/logo-katib.png"       // ditukar ke logo KATIB
 };
 
 /* Isi kop dan catatan pada lembar Laporan Evaluasi (halaman laporan.html, siap cetak A4). */
