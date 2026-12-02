@@ -7,7 +7,6 @@ Website latihan mengetik Arab (gamifikasi + pengukuran kemampuan). Statis: HTML 
 2. Buka `index.html` di Chrome/Edge/Firefox (klik dua kali). Untuk hosting: unggah seluruh folder ke hosting statis (GitHub Pages, Netlify, dll).
 3. Atur layout keyboard komputer ke **Arabic (101)** (Windows: Settings → Time & language → Language & region → Add a language → Arabic → Keyboard: Arabic (101)). Ganti dengan Win+Spasi.
 
-
 ## Struktur
 - `index.html` – halaman & tampilan
 - `css/style.css` – gaya (RTL, mode gelap otomatis)
