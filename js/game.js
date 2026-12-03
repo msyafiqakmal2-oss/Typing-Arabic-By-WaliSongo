@@ -28,8 +28,6 @@ const Game = (()=>{
     const r = h/2; cx.beginPath(); cx.moveTo(x-w/2+r,y-h/2); cx.lineTo(x+w/2-r,y-h/2); cx.arc(x+w/2-r,y,r,-Math.PI/2,Math.PI/2);
     cx.lineTo(x-w/2+r,y+h/2); cx.arc(x-w/2+r,y,r,Math.PI/2,Math.PI*1.5); cx.closePath(); cx.fillStyle = fill; cx.fill();
   }
-  // Batas huruf yang tepat: posisi tiap huruf diukur lewat elemen DOM tersembunyi (huruf Arab tetap menyambung),
-  // sehingga warna "sudah diketik" berhenti persis di huruf terakhir yang diketik, tidak melebar ke huruf berikutnya.
   const MEAS = {box:null, cache:new Map()};
   function typedWidths(t, font){
     const key = font+"|"+t; let m = MEAS.cache.get(key);
@@ -44,7 +42,6 @@ const Game = (()=>{
     return m;
   }
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ()=>MEAS.cache.clear());
-  // teks Arab dengan i huruf pertama (dari kanan) diwarnai
   function progText(t, x, y, size, i, c1, c2, maxW){
     cx.textAlign = "center"; cx.textBaseline = "middle"; let font;
     do { font = `700 ${size}px Amiri, serif`; cx.font = font; size -= 2; } while (maxW && cx.measureText(t).width > maxW && size > 14);
@@ -98,7 +95,7 @@ const Game = (()=>{
     }
   };
 
-/* ---------- LEVEL 2: Tebak Gambar ---------- */
+  /* ---------- LEVEL 2: Tebak Gambar ---------- */
   const pic = {
     lives:3, total:90,
     init(){ st.queue = []; st.time = pic.total; pic.next(); },
@@ -123,10 +120,9 @@ const Game = (()=>{
       bar(14,38,W-28,6,st.time/pic.total,"#e2b34f");
       cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `100px ${EMOJI}`; cx.fillStyle = "#fff"; cx.fillText(c.e, W/2, 150);
       cx.font = "700 22px Tajawal, sans-serif"; cx.fillStyle = "#a9b3d1"; cx.fillText("Arti: "+c.m, W/2, 235);
-      // Pecah kata berharakat menjadi kelompok per huruf dasar agar harakat ikut muncul saat huruf diketik
       const groups = c.full.match(/.[\u064B-\u0652\u0670]*/g) || [...c.w];
       const n = groups.length, gap = 78, sh = c.shake > 0 ? Math.sin(c.shake*70)*7 : 0;
-      for (let k=0;k<n;k++){                       // huruf pertama di kanan (Arab ditulis dari kanan)
+      for (let k=0;k<n;k++){
         const x = W/2 + ((n-1)/2-k)*gap + sh, filled = k < c.i || c.rev > 0;
         cx.fillStyle = "#f6dc94"; cx.fillRect(x-30, 352, 60, 4);
         if (filled){ cx.font = "700 62px Amiri, serif"; cx.fillStyle = c.ok ? "#5fe0c8" : (c.rev>0 ? "#ff8b8b" : "#f6dc94"); cx.fillText(groups[k], x, 315); }
@@ -136,6 +132,7 @@ const Game = (()=>{
       hud(`   ⏱ ${Math.max(0,Math.ceil(st.time))}s`); popRings();
     }
   };
+
   /* ---------- LEVEL 3: Bom Waktu ---------- */
   const bomb = {
     lives:3,
@@ -194,12 +191,10 @@ const Game = (()=>{
       cx.fillStyle = "#1b3a2a"; cx.fillRect(0,gy+34,W,H-gy-34); cx.fillStyle = "#2f6b48"; cx.fillRect(0,gy+34,W,6);
       cx.fillStyle = "rgba(255,255,255,.35)"; for (let k=-1;k<14;k++){ const x = ((k*60 - st.dist) % 840 + 840) % 840 - 60; cx.fillRect(x, gy+62, 30, 3); }
       const c = st.cur;
-      // panel teks target
       pill(W/2,92,W-60,96,"rgba(8,16,44,.78)");
       progText(c.t, W/2, 88, c.t.length>20?30:40, c.i, "#f3ecd8", "#5fe0c8", W-110);
       hint(c.t[c.i], W/2, 124);
       bar(60,142,W-120,5,(c.x-RUNX)/(W+20-RUNX),"#ef4444");
-      // rintangan & pelari
       cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = "#fff";
       cx.font = `58px ${EMOJI}`; if (c.x > -40) cx.fillText("🌵", c.x, gy+4);
       const jy = st.jump > 0 ? -Math.sin((1-st.jump/.7)*Math.PI)*95 : 0, bob = st.jump>0 ? 0 : Math.sin(st.dist/9)*3;
@@ -235,7 +230,6 @@ const Game = (()=>{
   const active = () => !!(st && !st.over);
   function pause(){ if (active()) st.paused = true; }
   function resume(){ if (active()){ st.paused = false; st.last = performance.now(); } }
-  // tombol "Selesai": false = belum ada yang dimainkan (tidak dicatat)
   function finishNow(){
     if (!active()) return false;
     if (st.ok+st.bad === 0 && st.score === 0){ stop(); return false; }
@@ -243,7 +237,7 @@ const Game = (()=>{
   }
   function key(e){
     if (!st || st.over || st.paused || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "Backspace" || e.key === "Delete"){ e.preventDefault(); return; }   // game: tidak ada Backspace
+    if (e.key === "Backspace" || e.key === "Delete"){ e.preventDefault(); return; }
     let chars;
     if (e.code === "Space") chars = " ";
     else { const m = CODE_MAP[e.code];
