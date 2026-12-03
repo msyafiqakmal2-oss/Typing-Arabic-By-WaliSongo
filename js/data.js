@@ -39,19 +39,18 @@ CHAR_KEY[" "] = {code:"Space", shift:false};
 const LEVELS = [
   {id:1, name:"Huruf", ar:"ح ر ف", desc:"Satu huruf hijaiyah: berurutan atau acak.", subs:[["Berurutan","seq"],["Acak","rnd"]]},
   {id:2, name:"Kata pendek (2–3 huruf)", ar:"بت جح", desc:"Kata bermakna, bertahap: tangan kiri → tangan kanan → gabungan kiri + kanan.", subs:[["Kiri · 2 huruf","c2_l"],["Kiri · 3 huruf","c3_l"],["Kanan · 2 huruf","c2_r"],["Kanan · 3 huruf","c3_r"],["Kiri+kanan · 2 huruf","c2_m"],["Kiri+kanan · 3 huruf","c3_m"]]},
-  {id:3, name:"Kata", ar:"كلمة", desc:"Dari kata sederhana sampai kata panjang (4–5 huruf atau lebih).", subs:[["Sederhana","w_s"],["4–5 huruf","w_m"],["Panjang","w_l"]]},
+  {id:3, name:"Kata", ar:"كلمة", desc:"Kata panjang (4 huruf atau lebih).", subs:[["4 huruf","w_m"],["5 huruf atau lebih","w_l"]]},
   {id:4, name:"Kalimat", ar:"جملة", desc:"Kalimat utuh, tanpa atau dengan harakat.", subs:[["Tanpa harakat","s_n"],["Dengan harakat","s_h"]]},
   {id:5, name:"Paragraf / teks", ar:"نص", desc:"Teks utuh dengan tiga tingkat kesulitan.", subs:[["Sederhana","p_s"],["Menengah","p_m"],["Lanjutan","p_l"]]}
 ];
-/* ===== SELF LEARNING: satu game untuk tiap level ===== */
+
 const SELF = [
   {id:1, name:"Hujan Huruf", desc:"Huruf berjatuhan. Tekan huruf yang sama sebelum menyentuh tanah.", subs:[["Home row","L1h"],["Semua huruf","L1a"]]},
   {id:2, name:"Tebak Gambar", desc:"Lihat gambar, ketik kata Arabnya. Kata disusun: tangan kiri → kanan → gabungan. Waktu 90 detik, 3 nyawa.", subs:[["Tangan kiri","pic_l"],["Tangan kanan","pic_r"],["Kiri + kanan","pic_m"]]},
-  {id:3, name:"Bom Waktu", desc:"Ketik kata sebelum sumbu bom habis. Makin lancar, sumbu makin pendek. 3 nyawa.", subs:[["Sederhana","w_s"],["4–5 huruf","w_m"],["Panjang","w_l"]]},
+  {id:3, name:"Bom Waktu", desc:"Ketik kata sebelum sumbu bom habis. Makin lancar, sumbu makin pendek. 3 nyawa.", subs:[["4 huruf","w_m"],["5 huruf atau lebih","w_l"]]},
   {id:4, name:"Pelari Rintangan", desc:"Ketik ungkapan atau kalimat sampai habis agar pelari melompati rintangan sebelum menabrak.", subs:[["Ungkapan pendek","k_s"],["Kalimat","k_m"]]},
   {id:5, name:"Balapan Paragraf", desc:"Ketik satu paragraf sebelum robot sampai garis finis. Menang = +20 poin.", subs:[["Sederhana · robot santai","p_s",1.2],["Menengah · robot sedang","p_m",2],["Lanjutan · robot cepat","p_l",3]], race:true}
 ];
-
 /* ===== Tebak Gambar: [emoji, kata Arab, arti] — kata konkret, dikelompokkan per tangan ===== */
 
 /* ===== PROGRAM 10 HARI = 10 pertemuan sesuai Modul Pelatihan Arabic Touch Typing =====
@@ -94,8 +93,13 @@ const CODE_MAP = {Backquote:{n:"ذ", s:"ّ"}};
 KB_ROWS.forEach(r => r.forEach(([c, n, s]) => { CODE_MAP[c] = {n, s}; }));
 const KEYNAMES = {BracketLeft:"[",BracketRight:"]",Semicolon:";",Quote:"'",Comma:",",Period:".",Slash:"/",Backquote:"`",Space:"Spasi"};
 const keyName = c => KEYNAMES[c] || c.replace("Key","");
-const RANKS = [[0,"Mubtadi’","مبتدئ","Pemula"],[100,"Thalib","طالب","Pelajar"],[300,"Katib","كاتب","Penulis"],[700,"Adib","أديب","Sastrawan"],[1500,"Khattab","خطّاط","Kaligrafer"],[3000,"Ustadz","أستاذ","Maestro"]];
-BADGES.push({id:"hujan",name:"Pemburu huruf",how:"Skor ≥ 200 di Self Learning"},{id:"combo",name:"Combo 50",how:"50 huruf benar beruntun"},{id:"streak3",name:"Api semangat",how:"Streak 3 hari"});
+const RANKS = [
+  [0,    "Mubtadi’",     "مُبْتَدِئ",       "Pemula"],
+  [100,  "Mutadarrib",   "مُتَدَرِّب",     "Peserta latihan"],
+  [300,  "Katib",        "كَاتِب",        "Penulis"],
+  [700,  "Katib Mahir",  "كَاتِب مَاهِر",  "Penulis terampil"],
+  [1500, "Katib Mutqin", "كَاتِب مُتْقِن", "Penulis mahir"]
+];
 
 /* peta karakter Latin (QWERTY US) -> karakter Arab; dipakai bila browser tidak memberi kode tombol */
 const LATIN = {};
