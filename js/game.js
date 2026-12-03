@@ -98,12 +98,13 @@ const Game = (()=>{
     }
   };
 
-  /* ---------- LEVEL 2: Tebak Gambar ---------- */
+/* ---------- LEVEL 2: Tebak Gambar ---------- */
   const pic = {
     lives:3, total:90,
     init(){ st.queue = []; st.time = pic.total; pic.next(); },
     next(){ if (!st.queue.length) st.queue = shuffle(PICS[M.hand]); const q = st.queue.pop();
-      st.cur = {e:q[0], w:q[1], m:q[2], i:0, t:0, limit:Math.max(8, 7+q[1].length*1.6-(level()-1)*.5), rev:0, ok:false, shake:0}; },
+      const plain = strip(q[1]);
+      st.cur = {e:q[0], full:q[1], w:plain, m:q[2], i:0, t:0, limit:Math.max(8, 7+plain.length*1.6-(level()-1)*.5), rev:0, ok:false, shake:0}; },
     update(dt){
       st.time -= dt; const c = st.cur; c.shake = Math.max(0, c.shake-dt);
       if (c.rev > 0){ c.rev -= dt; if (c.rev <= 0) pic.next(); }
@@ -122,18 +123,19 @@ const Game = (()=>{
       bar(14,38,W-28,6,st.time/pic.total,"#e2b34f");
       cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `100px ${EMOJI}`; cx.fillStyle = "#fff"; cx.fillText(c.e, W/2, 150);
       cx.font = "700 22px Tajawal, sans-serif"; cx.fillStyle = "#a9b3d1"; cx.fillText("Arti: "+c.m, W/2, 235);
-      const n = c.w.length, gap = 78, sh = c.shake > 0 ? Math.sin(c.shake*70)*7 : 0;
+      // Pecah kata berharakat menjadi kelompok per huruf dasar agar harakat ikut muncul saat huruf diketik
+      const groups = c.full.match(/.[\u064B-\u0652\u0670]*/g) || [...c.w];
+      const n = groups.length, gap = 78, sh = c.shake > 0 ? Math.sin(c.shake*70)*7 : 0;
       for (let k=0;k<n;k++){                       // huruf pertama di kanan (Arab ditulis dari kanan)
         const x = W/2 + ((n-1)/2-k)*gap + sh, filled = k < c.i || c.rev > 0;
         cx.fillStyle = "#f6dc94"; cx.fillRect(x-30, 352, 60, 4);
-        if (filled){ cx.font = "700 62px Amiri, serif"; cx.fillStyle = c.ok ? "#5fe0c8" : (c.rev>0 ? "#ff8b8b" : "#f6dc94"); cx.fillText(c.w[k], x, 315); }
+        if (filled){ cx.font = "700 62px Amiri, serif"; cx.fillStyle = c.ok ? "#5fe0c8" : (c.rev>0 ? "#ff8b8b" : "#f6dc94"); cx.fillText(groups[k], x, 315); }
       }
       if (c.rev <= 0) hint(c.w[c.i], W/2, 385);
       bar(120,408,W-240,8,1-c.t/c.limit,"#2bb5a0");
       hud(`   ⏱ ${Math.max(0,Math.ceil(st.time))}s`); popRings();
     }
   };
-
   /* ---------- LEVEL 3: Bom Waktu ---------- */
   const bomb = {
     lives:3,
