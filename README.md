@@ -14,6 +14,7 @@ Website latihan mengetik Arab (gamifikasi + pengukuran kemampuan). Statis: HTML 
 - `js/engine.js` – pembanding real-time dan rumus metrik
 - `js/app.js` – navigasi, poin, lencana, pre/post-test, laporan, penyimpanan (localStorage)
 
+
 ## Rumus
 - WPM = karakter diketik ÷ 5 ÷ menit
 - CPM = seluruh karakter ÷ menit
