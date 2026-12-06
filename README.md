@@ -2,7 +2,6 @@
 
 Website latihan mengetik Arab (gamifikasi + pengukuran kemampuan). Statis: HTML + CSS + JavaScript, tanpa instalasi.
 
-
 ## Cara menjalankan
 1. Ekstrak ZIP.
 2. Buka `index.html` di Chrome/Edge/Firefox (klik dua kali). Untuk hosting: unggah seluruh folder ke hosting statis (GitHub Pages, Netlify, dll).
