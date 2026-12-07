@@ -35,7 +35,7 @@ function gen(kind, n=40){
   if (kind.startsWith("mt_")) return MG[kind]();
   const rep = (f,c) => Array.from({length:c}, f);
   switch(kind){
-    case "seq":  return (typeof LEVEL1_SEQ !== "undefined" ? rnd(LEVEL1_SEQ) : LETTERS.join(" "));
+    case "seq":  return (typeof LEVEL1_SEQ !== "undefined" ? LEVEL1_SEQ[window._seqIdx = ((window._seqIdx ?? -1) + 1) % LEVEL1_SEQ.length] : LETTERS.join(" "));
     case "rnd":  return rep(()=>rnd(LETTERS),n).join(" ");
     case "home": return pick(HOMEW, n).join(" ");   // kata bermakna dari home row
     case "all":  return pick(ALLW, n).join(" ");    // kata bermakna 2–4 huruf dari seluruh huruf

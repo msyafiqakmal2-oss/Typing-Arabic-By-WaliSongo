@@ -116,9 +116,10 @@ function run({title, kind, mode, sub, duration, day, after, race}){
   if (cur && cur.id!=="v-stage") lastView = cur.id.slice(2);
   let curText = "";
   const pol = policyFor({mode, sub});
-  const restart = ()=>{
-    let text = gen(kind); if (duration && !kind.startsWith("test") && !race) while (text.length < duration*3) text += " " + gen(kind);
-    curText = text; show("stage"); Engine.start({title, text, duration, race, onFinish, backspace:pol.backspace, kb:pol.kb});
+  const restart = (repeat = false)=>{
+  let text = repeat && curText ? curText : gen(kind);
+  if (!repeat && duration && !kind.startsWith("test") && !race) while (text.length < duration*3) text += " " + gen(kind);
+  curText = text; show("stage"); Engine.start({title, text, duration, race, onFinish, backspace:pol.backspace, kb:pol.kb});
   };
   const onFinish = m => {
     const before = rankIdx(DB.points), key = sub||kind, st = starsOf(m.acc);
@@ -132,7 +133,7 @@ function run({title, kind, mode, sub, duration, day, after, race}){
     if (race){ const won = m.total >= curText.length;
       if (won){ DB.points += 20; r.pts += 20; note = "🏁 Kamu menang melawan robot! "; } else note = m.early ? "Sesi diselesaikan sebelum garis finis. " : "🤖 Robot lebih cepat kali ini. Coba lagi! "; }
     save(); renderTop();
-    openResult({title, note, stars:mode==="test"?null:st, again:restart, pts:r.pts, got:r.got, rankUp:rankIdx(DB.points)>before,
+    openResult({title, note, stars:mode==="test"?null:st, again:()=>restart(true), pts:r.pts, got:r.got, rankUp:rankIdx(DB.points)>before,
       grid:[[f1(m.wpm),"WPM"],[Math.round(m.cpm),"CPM"],[Math.round(m.ccpm),"Correct CPM"],[f1(m.acc)+"%","Akurasi"],[f1(m.err)+"%","Kesalahan"],[m.maxCombo,"Combo maks"]]});
   };
   restart();
@@ -277,7 +278,7 @@ async function resetUser(){
   }
   Engine.abort(); Game.stop(); $("result").hidden = true; $("confirm").hidden = true; $("meet").hidden = true;
   const keep = {kb:DB.settings.kb, sound:DB.settings.sound, showKb:DB.settings.showKb};   // pengaturan perangkat tetap
-  DB = fresh(); Object.assign(DB.settings, keep); DB.v10 = 1; save();
+  DB = fresh(); Object.assign(DB.settings, keep); DB.v10 = 1; window._seqIdx = -1; save();
   $("newUser").hidden = true; lastView = "home"; renderTop(); show("home");
   Cloud.setState(Cloud.enabled() ? "idle" : "off");
   $("greet").textContent = Cloud.enabled() ? "Siap untuk pengguna baru! Isi namamu lalu tekan Masuk." : "Siap untuk pengguna baru! Isi namamu dulu."; $("nameIn").focus();
@@ -337,7 +338,7 @@ async function signIn(raw){
     else if (remote){ const shown = remote.name || name; adopt(remote, shown); msg = `Selamat datang kembali, ${shown}! Kemajuanmu dilanjutkan.`; }   // pakai penulisan nama asli dari server
     else if (!cur && (DB.points || DB.sessions.length)){ DB.settings.name = name; save(); msg = `Halo ${name}! Akun baru dibuat dari latihanmu tadi.`; }   // latihan sebelum masuk dibawa
     else { const keep = devPrefs(); DB = fresh(); Object.assign(DB.settings, keep, {name}); DB.v10 = 1; save(); msg = `Halo ${name}! Akun baru dibuat. Selamat belajar!`; }
-    renderTop(); renderHome(); $("greet").textContent = msg;
+    window._seqIdx = -1; renderTop(); renderHome(); $("greet").textContent = msg;
   }catch(e){
     $("greet").textContent = "Belum bisa terhubung ke server. Periksa internet lalu tekan Masuk lagi."; Cloud.setState("offline");
   }finally{ signing = false; $("btnLogin").disabled = false; renderCloudStat(); }
