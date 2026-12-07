@@ -36,7 +36,8 @@ function askFinish(text, onYes, onNo){
   $("cfNo").onclick = ()=>{ $("confirm").hidden = true; onNo(); };
 }
 $("btnFinish").onclick = ()=>{
-  if (!Engine.active()) return; Engine.pause();
+  if (!Engine.active()){ show(lastView); return; }
+  Engine.pause();
   askFinish("Apakah Anda yakin ingin menyelesaikannya? Hasil yang sudah diketik sampai saat ini akan dihitung.",
     ()=>{ if (!Engine.finishNow()) show(lastView); }, ()=>Engine.resume());
 };
@@ -123,16 +124,18 @@ function run({title, kind, mode, sub, duration, day, after, race}){
   };
   const onFinish = m => {
     const before = rankIdx(DB.points), key = sub||kind, st = starsOf(m.acc);
-    DB.sessions.push({date:new Date().toISOString(), mode, sub:key, title, ...m});
-    if (after) after(m);
-    if (day && !DB.days.includes(day)) DB.days.push(day);
-    if (mode!=="test") DB.stars[key] = Math.max(DB.stars[key]||0, st);
-    touchStreak();
-    const r = award(m, {mode, sub:key, stars:st});
-    let note = "";
-    if (race){ const won = m.total >= curText.length;
-      if (won){ DB.points += 20; r.pts += 20; note = "🏁 Kamu menang melawan robot! "; } else note = m.early ? "Sesi diselesaikan sebelum garis finis. " : "🤖 Robot lebih cepat kali ini. Coba lagi! "; }
-    save(); renderTop();
+    let r = {pts:0, got:[]}, note = "";
+    try {
+      DB.sessions.push({date:new Date().toISOString(), mode, sub:key, title, ...m});
+      if (after) after(m);
+      if (day && !DB.days.includes(day)) DB.days.push(day);
+      if (mode!=="test") DB.stars[key] = Math.max(DB.stars[key]||0, st);
+      touchStreak();
+      r = award(m, {mode, sub:key, stars:st});
+      if (race){ const won = m.total >= curText.length;
+        if (won){ DB.points += 20; r.pts += 20; note = "🏁 Kamu menang melawan robot! "; } else note = m.early ? "Sesi diselesaikan sebelum garis finis. " : "🤖 Robot lebih cepat kali ini. Coba lagi! "; }
+      save(); renderTop();
+    } catch(e) { console.error("Error saat menyimpan hasil:", e); }
     openResult({title, note, stars:mode==="test"?null:st, again:()=>restart(true), pts:r.pts, got:r.got, rankUp:rankIdx(DB.points)>before,
       grid:[[f1(m.wpm),"WPM"],[Math.round(m.cpm),"CPM"],[Math.round(m.ccpm),"Correct CPM"],[f1(m.acc)+"%","Akurasi"],[f1(m.err)+"%","Kesalahan"],[m.maxCombo,"Combo maks"]]});
   };
@@ -144,11 +147,13 @@ function openResult(o){
   $("rGrid").innerHTML = o.grid.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
   const r = RANKS[rankIdx(DB.points)];
   $("rExtra").innerHTML = (o.note||"") + (o.pts?`+${o.pts} poin. `:"") + (o.rankUp?`<b>Naik peringkat: ${r[1]}!</b> `:"") + (o.got&&o.got.length?`Lencana baru: ${o.got.join(", ")}.`:"");
-  $("result").hidden = false;
-  showRankInResult();
-  if ((o.stars||0)>=2 || o.rankUp || (o.got&&o.got.length)){ confetti(); Sfx.win(); }
   $("rAgain").onclick = ()=>{ $("result").hidden = true; o.again(); };
   $("rClose").onclick = ()=>{ $("result").hidden = true; show(lastView); };
+  $("result").hidden = false;
+  try {
+    showRankInResult();
+    if ((o.stars||0)>=2 || o.rankUp || (o.got&&o.got.length)){ confetti(); Sfx.win(); }
+  } catch(e) { console.error(e); }
 }
 function gameDone(g){
   const before = rankIdx(DB.points), got = [], pts = Math.round(g.score/8);
