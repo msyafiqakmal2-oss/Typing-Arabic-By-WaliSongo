@@ -21,6 +21,7 @@ Website latihan mengetik Arab (gamifikasi + pengukuran kemampuan). Statis: HTML 
 - Akurasi = benar ÷ total × 100%
 - Kesalahan = salah ÷ total × 100%
 
+
 ## Kustomisasi
 - Tambah kata/kalimat/paragraf: edit `js/data.js`.
 - Ubah poin & syarat lencana: fungsi `award()` di `js/app.js`.
